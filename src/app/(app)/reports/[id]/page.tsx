@@ -216,11 +216,12 @@ export default async function EmployeeReportPage({ params }: { params: Promise<{
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-sm">
+              <table className="w-full min-w-[620px] text-sm">
                 <thead className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="py-2 pr-4 font-medium">Period</th>
                     <th className="py-2 pr-4 font-medium">Days</th>
+                    <th className="py-2 pr-4 font-medium">Extra pay</th>
                     <th className="py-2 pr-4 font-medium">Gross</th>
                     <th className="py-2 pr-4 font-medium">Deductions</th>
                     <th className="py-2 pr-4 text-right font-medium">Net pay</th>
@@ -234,6 +235,7 @@ export default async function EmployeeReportPage({ params }: { params: Promise<{
                         {formatPeriod(e.payroll_periods.period_start, e.payroll_periods.period_end)}
                       </td>
                       <td className="py-2.5 pr-4 tabular-nums">{e.days_worked}</td>
+                      <td className="py-2.5 pr-4 tabular-nums">{formatPHP(e.extra_pay)}</td>
                       <td className="py-2.5 pr-4 tabular-nums">{formatPHP(e.gross_weekly_salary)}</td>
                       <td className="py-2.5 pr-4 tabular-nums text-muted-foreground">
                         − {formatPHP(e.total_deductions)}

@@ -29,6 +29,13 @@ for (const e of entries) {
     )
   )
     fail(`entry ${e.id}: net != gross - deductions + shortfall_covered`);
+  if (
+    !near(
+      e.gross_weekly_salary,
+      Number(e.weekly_salary) + Number(e.overtime_amount) + Number(e.extra_pay ?? 0)
+    )
+  )
+    fail(`entry ${e.id}: gross != weekly_salary + overtime_amount + extra_pay`);
   const parts =
     Number(e.sss_contribution) +
     Number(e.pagibig_contribution) +
@@ -40,9 +47,8 @@ for (const e of entries) {
   const allocSum = (e.advance_allocations ?? []).reduce((s, a) => s + Number(a.amount), 0);
   if (!near(allocSum, e.total_advance_deduction))
     fail(`entry ${e.id}: advance_allocations sum != total_advance_deduction`);
-  // Business rules: sleep/overtime days can never exceed days worked.
-  if (Number(e.sleep_days) > Number(e.days_worked))
-    fail(`entry ${e.id}: sleep_days (${e.sleep_days}) > days_worked (${e.days_worked})`);
+  // Business rule: overtime days can never exceed days worked (sleep days are
+  // independent and may).
   if (Number(e.overtime_days) > Number(e.days_worked))
     fail(`entry ${e.id}: overtime_days (${e.overtime_days}) > days_worked (${e.days_worked})`);
 }

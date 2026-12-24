@@ -10,7 +10,8 @@
  *   base_wage             = days_worked × daily_wage
  *   weekly_salary         = base_wage + total_food_allowance + total_sleep_allowance
  *   overtime_amount       = overtime_days × overtime_fee   (fixed daily OT fee)
- *   gross_weekly_salary   = weekly_salary + overtime_amount
+ *   extra_pay             = one-off amount typed in during the run (never negative)
+ *   gross_weekly_salary   = weekly_salary + overtime_amount + extra_pay
  *   total_deductions      = SSS loan + PagIBIG loan + Σ advances
  *   net_weekly_pay        = gross_weekly_salary − total_deductions
  *   Leave is unpaid (only days worked are paid); leave days are tracked
@@ -43,6 +44,8 @@ export interface PayrollInputs {
   overtimeDays: number;
   /** Number of sleep days — independent of days worked (may be fractional). */
   sleepDays: number;
+  /** One-off additional pay for this week, in centavos. Added to gross. */
+  extraPayCentavos: number;
 
   // Deductions in centavos. These are the final, user-adjusted values;
   // loan/advance amounts are expected to already be capped at their balances
@@ -59,6 +62,7 @@ export interface PayrollResult {
   baseWageCentavos: number;
   weeklySalaryCentavos: number;
   overtimeAmountCentavos: number;
+  extraPayCentavos: number;
   grossWeeklySalaryCentavos: number;
   totalLoanPaymentsCentavos: number;
   totalAdvanceDeductionCentavos: number;
@@ -92,7 +96,10 @@ export function computePayroll(rates: PayrollRates, inputs: PayrollInputs): Payr
 
   const overtimeAmountCentavos = multiplyCentavos(nonNeg(rates.overtimeFeeCentavos), overtimeDays);
 
-  const grossWeeklySalaryCentavos = weeklySalaryCentavos + overtimeAmountCentavos;
+  const extraPayCentavos = nonNeg(inputs.extraPayCentavos);
+
+  const grossWeeklySalaryCentavos =
+    weeklySalaryCentavos + overtimeAmountCentavos + extraPayCentavos;
 
   const totalLoanPaymentsCentavos = sumCentavos([
     nonNeg(inputs.sssLoanPaymentCentavos),
@@ -113,6 +120,7 @@ export function computePayroll(rates: PayrollRates, inputs: PayrollInputs): Payr
     baseWageCentavos,
     weeklySalaryCentavos,
     overtimeAmountCentavos,
+    extraPayCentavos,
     grossWeeklySalaryCentavos,
     totalLoanPaymentsCentavos,
     totalAdvanceDeductionCentavos,

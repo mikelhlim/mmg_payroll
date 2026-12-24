@@ -93,6 +93,8 @@ export type PayrollEntry = {
   total_sleep_allowance: number;
   weekly_salary: number;
   overtime_amount: number;
+  /** One-off additional pay for the week, included in gross_weekly_salary. */
+  extra_pay: number;
   gross_weekly_salary: number;
   // Statutory contributions are no longer collected (kept for backward
   // compatibility with historical entries — always 0 going forward).

@@ -112,6 +112,13 @@ overlapping payroll period) take a `confirm` flag and return a `warning` on the 
    exceed it* — unlike overtime days, which is capped at days worked — leave is unpaid, statutory
    government contributions are no longer collected, net pay of exactly ₱0 is a normal outcome and
    only a negative net blocks finalize). Directly unit-tested in `calculator.test.ts`.
+   **Extra pay (2026-12-24):** `payroll_entries.extra_pay` is a one-off, non-negative amount typed in
+   the compute form's Attendance card. `gross_weekly_salary = weekly_salary + overtime_amount +
+   extra_pay`; it is deliberately not part of `weekly_salary`, so the PDF/form "basic pay" back-
+   calculation (`weekly_salary − food − sleep`) stays correct. It shows in the live Weekly pay
+   panel, both payslip copies, the PDF summary page (its own column, subtotals and total), the
+   Employee Report's payslip history and the audit-log summary; expense-report payroll totals
+   include it through `net_weekly_pay`. Migration: `20261224000000_extra_pay.sql`.
 2. **`src/lib/payroll/build-entry.ts`** — `buildEntryRow()` wraps the calculator for one employee:
    snapshots the employee's current rates (so historical payslips don't change if the profile is
    edited later), caps loan repayments at the loan's balance *and* original principal, caps advance

@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   sumRow: { flexDirection: "row", paddingVertical: 6, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: "#eee" },
   sumName: { flex: 1 },
   sumDays: { width: 70, textAlign: "right" },
+  sumExtra: { width: 90, textAlign: "right" },
   sumNet: { width: 90, textAlign: "right" },
   deptHead: { backgroundColor: "#f3f1fa", paddingVertical: 4, paddingHorizontal: 8, marginTop: 8 },
   deptHeadText: { fontFamily: "Helvetica-Bold", fontSize: 7, color: "#6d4bd8" },
@@ -142,6 +143,7 @@ function PayslipHalf({
             formula={`${entry.overtime_days} days × ${peso(entry.overtime_fee)}`}
             value={peso(entry.overtime_amount)}
           />
+          <Line label="Extra pay" value={peso(entry.extra_pay)} />
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Gross weekly pay</Text>
             <Text style={styles.totalLabel}>{peso(entry.gross_weekly_salary)}</Text>
@@ -242,6 +244,7 @@ export function PayslipDocument({
   const sorted = sortEmployeesByDepartment(visibleRows.map(toSortable), departments);
   const groups = groupByDepartment(visibleRows.map(toSortable), departments, { hideEmpty: true });
   const grandTotal = sorted.reduce((s, r) => s + r.entry.net_weekly_pay, 0);
+  const extraTotal = sorted.reduce((s, r) => s + r.entry.extra_pay, 0);
 
   return (
     <Document title={`Payroll ${period.period_start} to ${period.period_end}`}>
@@ -263,10 +266,12 @@ export function PayslipDocument({
         <View style={styles.sumHead}>
           <Text style={styles.sumName}>Employee</Text>
           <Text style={styles.sumDays}>Days</Text>
+          <Text style={styles.sumExtra}>Extra pay</Text>
           <Text style={styles.sumNet}>Net pay</Text>
         </View>
         {groups.map((g) => {
           const subtotal = g.employees.reduce((s, r) => s + r.entry.net_weekly_pay, 0);
+          const extraSubtotal = g.employees.reduce((s, r) => s + r.entry.extra_pay, 0);
           return (
             <View key={g.department?.id ?? "none"}>
               <View style={styles.deptHead}>
@@ -276,12 +281,16 @@ export function PayslipDocument({
                 <View key={r.entry.id} style={styles.sumRow}>
                   <Text style={styles.sumName}>{displayName(r.employee)}</Text>
                   <Text style={styles.sumDays}>{r.entry.days_worked}</Text>
+                  <Text style={styles.sumExtra}>{peso(r.entry.extra_pay)}</Text>
                   <Text style={styles.sumNet}>{peso(r.entry.net_weekly_pay)}</Text>
                 </View>
               ))}
               <View style={styles.subtotalRow}>
                 <Text style={[styles.sumName, { fontFamily: "Helvetica-Bold" }]}>
                   Subtotal ({g.employees.length})
+                </Text>
+                <Text style={[styles.sumExtra, { fontFamily: "Helvetica-Bold" }]}>
+                  {peso(extraSubtotal)}
                 </Text>
                 <Text style={[styles.sumNet, { fontFamily: "Helvetica-Bold" }]}>{peso(subtotal)}</Text>
               </View>
@@ -291,6 +300,9 @@ export function PayslipDocument({
         <View style={styles.grand}>
           <Text style={[styles.sumName, { fontFamily: "Helvetica-Bold" }]}>
             TOTAL ({sorted.length} employees)
+          </Text>
+          <Text style={[styles.sumExtra, { fontFamily: "Helvetica-Bold" }]}>
+            {peso(extraTotal)}
           </Text>
           <Text style={[styles.sumNet, { fontFamily: "Helvetica-Bold", color: "#6d4bd8" }]}>
             {peso(grandTotal)}

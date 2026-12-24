@@ -230,12 +230,13 @@ export async function savePayrollEntry(
     entity_id: employeeId,
     summary: `${existing ? "Updated" : "Computed"} payroll for ${displayName(
       employee as Employee
-    )} (${formatPeriod(period.period_start, period.period_end)}) — net ${formatPHP(
-      netWeeklyPay
-    )}`,
+    )} (${formatPeriod(period.period_start, period.period_end)}) — net ${formatPHP(netWeeklyPay)}${
+      row.extra_pay > 0 ? ` (includes ${formatPHP(row.extra_pay)} extra pay)` : ""
+    }`,
     details: {
       days_worked: row.days_worked,
       days_on_leave: row.days_on_leave,
+      extra_pay: row.extra_pay,
       net: netWeeklyPay,
     },
   });

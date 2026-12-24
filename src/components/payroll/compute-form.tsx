@@ -50,6 +50,7 @@ type FormValues = {
   days_on_leave: number;
   overtime_days: number;
   sleep_days: number;
+  extra_pay: number;
   sss_loan_payment: number;
   pagibig_loan_payment: number;
   advances: Record<string, number>;
@@ -63,6 +64,7 @@ function defaults(employee: Employee, advances: Advance[], entry: PayrollEntry |
     days_on_leave: entry?.days_on_leave ?? 0,
     overtime_days: entry?.overtime_days ?? 0,
     sleep_days: entry?.sleep_days ?? 0,
+    extra_pay: entry?.extra_pay ?? 0,
     sss_loan_payment: entry?.sss_loan_payment ?? 0,
     pagibig_loan_payment: entry?.pagibig_loan_payment ?? 0,
     advances: Object.fromEntries(advances.map((a) => [a.id, allocById.get(a.id) ?? 0])),
@@ -152,6 +154,7 @@ export function ComputeForm({
     days_on_leave: Number(v.days_on_leave) || 0,
     overtime_days: Number(v.overtime_days) || 0,
     sleep_days: Number(v.sleep_days) || 0,
+    extra_pay: Number(v.extra_pay) || 0,
     sss_loan_payment: Number(v.sss_loan_payment) || 0,
     pagibig_loan_payment: Number(v.pagibig_loan_payment) || 0,
     advance_allocations: advances.map((a) => ({
@@ -396,6 +399,16 @@ export function ComputeForm({
                   × {formatPHP(employee.overtime_fee)}/day
                 </p>
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="extra_pay">Extra pay</Label>
+                <MoneyInput
+                  id="extra_pay"
+                  onFocus={selectOnFocus}
+                  onMouseUp={preventMouseUpDeselect}
+                  {...num("extra_pay")}
+                />
+                <p className="text-xs text-muted-foreground">added to gross pay</p>
+              </div>
             </div>
             <div
               className={cn(
@@ -590,6 +603,7 @@ export function ComputeForm({
               formula={ro ? undefined : `${otd} days × ${formatPHP(employee.overtime_fee)}`}
               value={formatPHP(display.overtime_amount)}
             />
+            <Line label="Extra pay" value={formatPHP(display.extra_pay)} />
             <div className="my-1 border-t" />
             <Line label="Gross weekly" value={formatPHP(display.gross_weekly_salary)} strong />
             <div className="my-1 border-t" />

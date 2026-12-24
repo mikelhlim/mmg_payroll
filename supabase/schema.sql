@@ -422,6 +422,10 @@ grant execute on function public.admin_wipe_all_data() to authenticated;
 -- (seeded true only for Miscellaneous Expenses), which makes the PDF
 -- render one extra detail page per line item for that category.
 --
+--
+-- Extra pay (see migration 20261224000000): payroll_entries.extra_pay, a
+-- one-off amount typed in during a run and included in gross_weekly_salary.
+--
 -- The canonical, up-to-date definitions live in the migration files; this
 -- schema.sql seeds a fresh database when combined with the migrations folder.
 -- ============================================================================

@@ -34,6 +34,7 @@ export const payrollEntrySchema = z
     // Sleep days are independent of days worked and may exceed it — no cap
     // here (unlike overtime_days below).
     sleep_days: days,
+    extra_pay: money,
     sss_loan_payment: money,
     pagibig_loan_payment: money,
     advance_allocations: z.array(advanceAllocationSchema),

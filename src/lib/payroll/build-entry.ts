@@ -16,6 +16,7 @@ export type EntryRow = {
   total_sleep_allowance: number;
   weekly_salary: number;
   overtime_amount: number;
+  extra_pay: number;
   gross_weekly_salary: number;
   // Statutory contributions are no longer collected; these columns are kept
   // for backward compatibility with historical entries and always write 0
@@ -78,6 +79,7 @@ export function buildEntryRow(
       daysOnLeave: input.days_on_leave,
       overtimeDays: input.overtime_days,
       sleepDays: input.sleep_days,
+      extraPayCentavos: toCentavos(input.extra_pay),
       sssLoanPaymentCentavos: toCentavos(sssLoanPay),
       pagibigLoanPaymentCentavos: toCentavos(pagibigLoanPay),
       advancePaymentsCentavos: allocations.map((a) => toCentavos(a.amount)),
@@ -97,6 +99,7 @@ export function buildEntryRow(
     total_sleep_allowance: fromCentavos(result.totalSleepAllowanceCentavos),
     weekly_salary: fromCentavos(result.weeklySalaryCentavos),
     overtime_amount: fromCentavos(result.overtimeAmountCentavos),
+    extra_pay: fromCentavos(result.extraPayCentavos),
     gross_weekly_salary: fromCentavos(result.grossWeeklySalaryCentavos),
     sss_contribution: 0,
     pagibig_contribution: 0,

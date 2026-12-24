@@ -14,6 +14,7 @@ const noDeductions: Omit<
   PayrollInputs,
   "daysWorked" | "daysOnLeave" | "overtimeDays" | "sleepDays"
 > = {
+  extraPayCentavos: 0,
   sssLoanPaymentCentavos: 0,
   pagibigLoanPaymentCentavos: 0,
   advancePaymentsCentavos: [],
@@ -121,6 +122,7 @@ describe("computePayroll — deductions & net", () => {
       daysOnLeave: 0,
       overtimeDays: 1,
       sleepDays: 6,
+      extraPayCentavos: 0,
       sssLoanPaymentCentavos: toCentavos(200),
       pagibigLoanPaymentCentavos: toCentavos(150),
       advancePaymentsCentavos: [toCentavos(250), toCentavos(100)],
@@ -174,5 +176,62 @@ describe("computePayroll — deductions & net", () => {
     expect(r.overtimeAmountCentavos).toBe(0);
     expect(r.totalSleepAllowanceCentavos).toBe(0);
     expect(r.netWeeklyPayCentavos).toBe(0);
+  });
+});
+
+describe("computePayroll — extra pay", () => {
+  // 6 days, 1 OT, 6 sleep: base 3660 + food 400 + sleep 300 = 4360; + OT 150 = 4510.
+  const week = { daysWorked: 6, daysOnLeave: 0, overtimeDays: 1, sleepDays: 6 };
+
+  it("adds extra pay to gross and net, on top of salary and overtime", () => {
+    const r = computePayroll(rates, {
+      ...week,
+      ...noDeductions,
+      extraPayCentavos: toCentavos(500),
+    });
+    expect(r.extraPayCentavos).toBe(toCentavos(500));
+    expect(r.weeklySalaryCentavos).toBe(toCentavos(4360)); // extra pay is not salary
+    expect(r.overtimeAmountCentavos).toBe(toCentavos(150));
+    expect(r.grossWeeklySalaryCentavos).toBe(toCentavos(5010));
+    expect(r.netWeeklyPayCentavos).toBe(toCentavos(5010));
+  });
+
+  it("deducts loans and advances from the gross that includes extra pay", () => {
+    const r = computePayroll(rates, {
+      ...week,
+      extraPayCentavos: toCentavos(500),
+      sssLoanPaymentCentavos: toCentavos(200),
+      pagibigLoanPaymentCentavos: toCentavos(150),
+      advancePaymentsCentavos: [toCentavos(250), toCentavos(100)],
+    });
+    expect(r.totalDeductionsCentavos).toBe(toCentavos(700)); // unchanged by extra pay
+    expect(r.netWeeklyPayCentavos).toBe(toCentavos(4310)); // 5010 − 700
+  });
+
+  it("can turn a negative net into a positive one", () => {
+    const inputs = { ...week, ...noDeductions, sssLoanPaymentCentavos: toCentavos(4600) };
+    expect(computePayroll(rates, inputs).isNetNegative).toBe(true); // 4510 − 4600
+    const r = computePayroll(rates, { ...inputs, extraPayCentavos: toCentavos(90) });
+    expect(r.netWeeklyPayCentavos).toBe(0);
+    expect(r.isNetNegative).toBe(false);
+  });
+
+  it("is payable on its own when no days were worked", () => {
+    const r = computePayroll(rates, {
+      daysWorked: 0,
+      daysOnLeave: 6,
+      overtimeDays: 0,
+      sleepDays: 0,
+      ...noDeductions,
+      extraPayCentavos: toCentavos(750),
+    });
+    expect(r.grossWeeklySalaryCentavos).toBe(toCentavos(750));
+    expect(r.netWeeklyPayCentavos).toBe(toCentavos(750));
+  });
+
+  it("never lets a negative extra pay reduce gross", () => {
+    const r = computePayroll(rates, { ...week, ...noDeductions, extraPayCentavos: -100_000 });
+    expect(r.extraPayCentavos).toBe(0);
+    expect(r.grossWeeklySalaryCentavos).toBe(toCentavos(4510));
   });
 });

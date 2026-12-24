@@ -6,6 +6,7 @@ const base = {
   days_on_leave: 0,
   overtime_days: 0,
   sleep_days: 0,
+  extra_pay: 0,
   sss_loan_payment: 0,
   pagibig_loan_payment: 0,
   advance_allocations: [],
@@ -26,5 +27,17 @@ describe("payrollEntrySchema", () => {
   it("rejects overtime_days greater than days_worked", () => {
     const r = payrollEntrySchema.safeParse({ ...base, overtime_days: 6 });
     expect(r.success).toBe(false);
+  });
+
+  it("accepts extra pay of zero or more, including centavos", () => {
+    for (const extra_pay of [0, 0.01, 500, 1234.56]) {
+      expect(payrollEntrySchema.safeParse({ ...base, extra_pay }).success).toBe(true);
+    }
+  });
+
+  it("rejects negative, non-numeric, oversized or missing extra pay", () => {
+    for (const extra_pay of [-0.01, NaN, "500", 10_000_000, undefined]) {
+      expect(payrollEntrySchema.safeParse({ ...base, extra_pay }).success).toBe(false);
+    }
   });
 });

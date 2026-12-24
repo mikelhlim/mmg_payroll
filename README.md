@@ -25,12 +25,12 @@ Built with **Next.js 16 (App Router) · React 19 · TypeScript · Supabase · Ta
 - **Payroll** — weekly runs processed in department order; per-employee compute with a live
   breakdown (days on leave is derived from days worked and locked, never hand-editable; sleep days
   has no auto-fill relationship to days worked at all — fully independent, may exceed it; overtime
-  days may not); a negative net pay blocks finalize (net = ₱0 is fine) and can be resolved in-flow
+  days may not); an optional Extra pay amount for one-off additions to gross; a negative net pay blocks finalize (net = ₱0 is fine) and can be resolved in-flow
   by issuing an advance for the shortfall; atomic finalize (`finalize_payroll_period` RPC) that
   records payslips and decrements every loan/advance balance with payment history.
 - **Payslip PDF** — one payslip per employee page (showing each loan/advance's remaining balance
   alongside the period's deduction, but no gov't ID numbers) plus a company summary page grouped by
-  department with a subtotal each, and the grand total. Two specific employees are hardcoded to be
+  department with a subtotal each, and the grand total, with Extra pay in its own column. Two specific employees are hardcoded to be
   omitted from both the payslip and the summary for any period where their net pay is exactly ₱0 —
   an explicit one-off, not a general rule.
 - **Expense reports** — one per week, created independently of any payroll run, entered as line
